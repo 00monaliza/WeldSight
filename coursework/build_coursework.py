@@ -25,9 +25,9 @@ FONT = "Times New Roman"
 # ---------------------------------------------------------------- литература
 BIB = {
     "totino": "Totino B., Spagnolo F., Perri S. RIAWELC: A Novel Dataset of Radiographic Images for Automatic Weld Defects Classification // Proc. 2022 Int. Conf. on Mechanical Engineering and Control (ICMECE). Barcelona, 2022.",
-    "perri": "Perri S., Spagnolo F., Frustaci F., Corsonello P. Welding defects classification through a convolutional neural network // Manufacturing Letters. 2023.",
-    "mery": "Mery D., Riffo V., Zscherpel U. et al. GDXray: The Database of X-ray Images for Nondestructive Testing // Journal of Nondestructive Evaluation. 2015. Vol. 34, No. 4.",
-    "zhao": "Zhao et al. SWRD: A Dataset of Radiographic Image of Seam Weld for Defect Detection // Journal of Nondestructive Evaluation. 2025. Vol. 44.",
+    "perri": "Perri S., Spagnolo F., Frustaci F., Corsonello P. Welding defects classification through a convolutional neural network // Manufacturing Letters. 2023. Vol. 35. P. 29–32. DOI: 10.1016/j.mfglet.2022.11.006.",
+    "mery": "Mery D., Riffo V., Zscherpel U., Mondragón G., Lillo I., Zuccar I., Lobel H., Carrasco M. GDXray: The Database of X-ray Images for Nondestructive Testing // Journal of Nondestructive Evaluation. 2015. Vol. 34. Art. 42. DOI: 10.1007/s10921-015-0315-7.",
+    "zhao": "Zhao X., Wu J., Zhang B., Wen H. SWRD: A dataset of radiographic image of seam weld for defect detection [Электронный ресурс] // Research Square (препринт). 2024. DOI: 10.21203/rs.3.rs-5369992/v1.",
     "gost": "ГОСТ 7512-82. Контроль неразрушающий. Соединения сварные. Радиографический метод. М.: Изд-во стандартов.",
     "iso": "ISO 17636-1:2022. Non-destructive testing of welds — Radiographic testing — Part 1: X- and gamma-ray techniques with film. Geneva: ISO.",
     "unet": "Ronneberger O., Fischer P., Brox T. U-Net: Convolutional Networks for Biomedical Image Segmentation // MICCAI 2015. Springer, 2015. P. 234–241.",
@@ -48,6 +48,8 @@ BIB = {
     "ldm": "Rombach R., Blattmann A., Lorenz D., Esser P., Ommer B. High-Resolution Image Synthesis with Latent Diffusion Models // CVPR 2022. P. 10684–10695.",
     "repaint": "Lugmayr A., Danelljan M., Romero A. et al. RePaint: Inpainting using Denoising Diffusion Probabilistic Models // CVPR 2022. P. 11461–11471.",
     "repo": "WeldSight: репозиторий проекта [Электронный ресурс]. URL: https://github.com/00monaliza/WeldSight",
+    "docs": "WeldSight. Обзор публичных наборов радиограмм сварных швов и проверенные факты о RIAWELC [Электронный ресурс]. Файл docs/DATASETS.md репозитория проекта (https://github.com/00monaliza/WeldSight).",
+    "unc": "WeldSight. Выбор меры неуверенности на валидации: правило, зафиксированное до расчёта [Электронный ресурс]. Файл docs/UNCERTAINTY_SELECTION.md репозитория проекта (https://github.com/00monaliza/WeldSight).",
 }
 CITE_ORDER: list[str] = []
 
@@ -320,10 +322,10 @@ P("**Третья проблема — редкие классы.** Некото
 P("**Краткий обзор литературы.** Свёрточные сети для расшифровки радиограмм сварных швов описаны в работах на "
   "наборе RIAWELC {totino, perri}; маски для сегментации есть в наборах GDXray {mery} и SWRD {zhao}. "
   "Оценка неуверенности основана на байесовской трактовке дропаута {gal}, различении алеаторной и "
-  "эпистемической неуверенности {kendall} и ансамблях {ens}. Работы по синтезу дефектов (copy-paste {cp}, "
-  "диффузия {ldm}) оценивают результат, как правило, по общей метрике. Недостаточно разобрано, как при малом "
-  "числе образцов сварных швов корректно разбивать данные, выбирать меру неуверенности и сообщать "
-  "доверительные интервалы; этому посвящена данная работа.")
+  "эпистемической неуверенности {kendall} и ансамблях {ens}. Для пополнения редких классов "
+  "применяют copy-paste {cp} и диффузионные модели {ldm}. В данной работе внимание уделено вопросам, от "
+  "которых зависит достоверность любого такого сравнения: как при малом числе образцов сварных швов "
+  "корректно разбивать данные, выбирать меру неуверенности и сообщать доверительные интервалы.")
 P("**Цель работы** — разработать и экспериментально проверить воспроизводимый конвейер классификации дефектов "
   "сварных швов на рентгенограммах с оценкой неуверенности модели и с проверкой корректности самих данных и "
   "метрик.")
@@ -443,7 +445,7 @@ P("Модель выдаёт два выхода: карту сегментац�
   "реализована в коде и проверена тестами, но на данных с масками ещё не обучалась.")
 
 H2("2.2 Аудит набора данных RIAWELC")
-P("Перед обучением набор был проверен на корректность. Имена файлов RIAWELC кодируют источник "
+P("Перед обучением набор был проверен на корректность; описание проверок и фактов о наборе ведётся в документации проекта {docs}. Имена файлов RIAWELC кодируют источник "
   "(например, «RRT-26R_Img2_...»: образец шва RRT-26R, плёнка Img2). Это позволило восстановить, что набор "
   "происходит из **29 образцов и 109 снимков**; серия RRT — тест BAM Round Robin, тот же источник, что и "
   "серия W0003 набора GDXray. Привязка папок к классам проверена по числу файлов из публикации и визуально: "
@@ -535,7 +537,7 @@ P("Все настройки хранятся в YAML-конфигурациях
 P("Выбор меры неуверенности регламентирован заранее. Первоначально была выбрана взаимная информация "
   "(эпистемическая часть). На тесте выяснилось, что она почти не указывает на ошибки (раздел 3.5). "
   "Замена меры по результатам теста была бы подгонкой под тест, поэтому правило выбора на val было "
-  "записано и зафиксировано в репозитории до вычисления метрик val: побеждает мера с наибольшей площадью под "
+  "записано и зафиксировано в репозитории проекта {unc} до вычисления метрик val: побеждает мера с наибольшей площадью под "
   "кривой передачи на val; при разнице менее 0,005 — с большим AUROC указания на ошибки. После этого "
   "выбранная мера оценивается на тесте один раз, остальные показываются как апостериорные.")
 P("**Выводы по главе 2.** Данные проверены и разбиты по образцам; определены модель, мера неуверенности "
