@@ -34,7 +34,7 @@ RIAWELC stays as a secondary patch-classification benchmark.
 
 ```bash
 uv sync --extra dev          # Python 3.11, PyTorch, segmentation_models_pytorch
-uv run pytest                # 24 tests, ~1 min on CPU
+uv run pytest                # 34 tests, ~1 min on CPU; server tests need `--extra serve`
 ```
 
 Works on CPU, MPS (Apple) and CUDA; the device is chosen automatically (`train.device`).
